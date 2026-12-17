@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LeadForm } from "./lead-form";
 import { estimateCosts, type CostEstimate } from "../../lib/cost-engine";
 import { decodeWorkload, estimateCookie } from "../../lib/workload-form";
 
@@ -63,6 +64,7 @@ export default async function ResultsPage() {
           ))}
         </ul>
       </figure>
+      <LeadForm />
       <Link className="button button-secondary mt-6 inline-flex" href="/">Edit workload</Link>
     </main>
   );

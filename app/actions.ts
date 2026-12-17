@@ -1,8 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { estimateCookie, parseWorkloadForm } from "../lib/workload-form";
+import { captureLead, type LeadStatus } from "../lib/lead-report";
+import { decodeWorkload, estimateCookie, parseWorkloadForm } from "../lib/workload-form";
 
 export async function calculateEstimate(_state: string[], form: FormData): Promise<string[]> {
   const result = parseWorkloadForm(form);
@@ -32,4 +33,9 @@ export async function calculateEstimate(_state: string[], form: FormData): Promi
     maxAge: 60 * 60 * 8,
   });
   redirect("/results");
+}
+
+export async function requestReport(_state: LeadStatus, form: FormData): Promise<LeadStatus> {
+  const jar = await cookies();
+  return captureLead(form, decodeWorkload(jar.get(estimateCookie)?.value), await headers());
 }
