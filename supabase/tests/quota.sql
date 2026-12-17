@@ -8,6 +8,8 @@ declare
   today date := (now() at time zone 'UTC')::date;
   first_lead uuid;
   second_lead uuid;
+  result_before uuid;
+  shared_id text;
 begin
   for i in 1..5 loop
     if public.tokentrim_consume_quota('lead', ip) <> 'allowed' then
@@ -45,9 +47,30 @@ begin
     raise exception 'Retried submissions must reuse the same lead';
   end if;
 
+  select id into result_before from public.saved_results where fingerprint = repeat('a', 64) and shared_at is null;
+  if result_before is null then
+    raise exception 'Capture must initially save a private result';
+  end if;
+
+  shared_id := public.tokentrim_share_result(ip, repeat('a', 64), '{}', '{}');
+  if shared_id is distinct from result_before::text
+    or (select shared_at from public.saved_results where id = result_before) is null then
+    raise exception 'Sharing an existing snapshot must preserve its ID and mark it public';
+  end if;
+
+  for i in 1..9 loop
+    if public.tokentrim_share_result(ip, repeat('a', 64), '{}', '{}') is distinct from shared_id then
+      raise exception 'Repeat share requests must keep the stable result ID';
+    end if;
+  end loop;
+  if public.tokentrim_share_result(ip, repeat('a', 64), '{}', '{}') <> 'rate_limit' then
+    raise exception 'The 11th share request must hit the per-IP share limit';
+  end if;
+
   if has_table_privilege('anon', 'public.leads', 'select')
     or has_table_privilege('authenticated', 'public.saved_results', 'select')
-    or has_function_privilege('anon', 'public.tokentrim_consume_quota(text,text)', 'execute') then
+    or has_function_privilege('anon', 'public.tokentrim_consume_quota(text,text)', 'execute')
+    or has_function_privilege('anon', 'public.tokentrim_share_result(text,text,jsonb,jsonb)', 'execute') then
     raise exception 'Tables and quota functions must be private';
   end if;
 end;
