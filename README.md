@@ -1,6 +1,6 @@
 # TokenTrim
 
-TokenTrim is a free LLM cost optimizer for Meterline. The 17 December milestone contains the pricing catalog, workload schema, and deterministic estimator.
+TokenTrim is a free LLM cost optimizer for Meterline. Enter monthly usage by hand or ask Groq to fill a draft. Review your inputs, then calculate estimated savings.
 
 ## Local development
 
@@ -12,6 +12,8 @@ npm run dev
 ```
 
 `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` are also run by GitHub Actions.
+
+To enable AI intake locally, set `GROQ_API_KEY` in the ignored `.env.local` file. The manual form works without a key. Review any AI-filled values before submitting. Results can be reopened in the same browser for up to eight hours.
 
 ## Cost model
 
