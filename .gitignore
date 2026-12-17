@@ -5,7 +5,7 @@ coverage/
 next-env.d.ts
 .env*
 !.env.example
-.vercel/
+.vercel
 
 .DS_Store
 

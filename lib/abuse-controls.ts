@@ -14,11 +14,16 @@ export function clientIp(headers: Headers, hosted: boolean) {
   return "unknown";
 }
 
-export async function consumeQuota(action: QuotaAction, headers: Headers): Promise<QuotaResult> {
+export function hashClientIp(headers: Headers) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) return "unavailable";
+  if (!key) return null;
   const ip = clientIp(headers, process.env.VERCEL === "1");
-  const hash = createHmac("sha256", key).update(`tokentrim-ip:${ip}`).digest("hex");
+  return createHmac("sha256", key).update(`tokentrim-ip:${ip}`).digest("hex");
+}
+
+export async function consumeQuota(action: QuotaAction, headers: Headers): Promise<QuotaResult> {
+  const hash = hashClientIp(headers);
+  if (!hash) return "unavailable";
 
   try {
     const result = await supabaseRest("rpc/tokentrim_consume_quota", {

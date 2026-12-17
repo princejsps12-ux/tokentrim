@@ -1,7 +1,8 @@
-import { createHash } from "node:crypto";
 import { z } from "zod";
 import { consumeQuota } from "./abuse-controls";
-import { estimateCosts, type CostEstimate } from "./cost-engine";
+import type { CostEstimate } from "./cost-engine";
+import { leverLabels, usd } from "./report-display";
+import { resultSnapshot } from "./result-snapshot";
 import { supabaseRest } from "./supabase-server";
 import type { Workload } from "./workload";
 
@@ -26,30 +27,19 @@ const messages = {
 
 export type LeadStatus = { message: string; error?: boolean };
 
-function money(value: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
-}
-
 function reportText(workload: Workload, estimate: CostEstimate) {
-  const labels = {
-    downgrade: "Model downgrade",
-    caching: "Prompt caching",
-    batch: "Batch API",
-    routing: "Model routing",
-    commitment: "Committed use",
-  } as const;
   return [
     "Your TokenTrim report",
     "",
     `Workload: ${workload.useCase}`,
     `Model: ${workload.model}`,
-    `Reported monthly spend: ${money(estimate.reportedSpend)}`,
-    `Monthly list-price baseline: ${money(estimate.baselineCost)}`,
-    `Estimated monthly cost after savings: ${money(estimate.optimizedCost)}`,
-    `Potential monthly savings: ${money(estimate.totalSavings)}`,
+    `Reported monthly spend: ${usd(estimate.reportedSpend)}`,
+    `Monthly list-price baseline: ${usd(estimate.baselineCost)}`,
+    `Estimated monthly cost after savings: ${usd(estimate.optimizedCost)}`,
+    `Potential monthly savings: ${usd(estimate.totalSavings)}`,
     "",
     "Additional monthly savings by lever",
-    ...estimate.levers.map(({ id, savings }) => `${labels[id]}: ${money(savings)}`),
+    ...estimate.levers.map(({ id, savings }) => `${leverLabels[id]}: ${usd(savings)}`),
     "",
     "Amounts are estimates based on public list pricing and the selected savings options.",
   ].join("\n");
@@ -86,14 +76,13 @@ export async function captureLead(form: FormData, workload: Workload | null, hea
   if (rate === "rate_limit") return { message: messages.rate, error: true };
   if (rate !== "allowed") return { message: messages.storage, error: true };
 
-  const estimate = estimateCosts(workload);
-  const fingerprint = createHash("sha256").update(JSON.stringify([workload, estimate])).digest("hex");
+  const snapshot = resultSnapshot(workload);
 
   let lead: z.infer<typeof leadRow>[0];
   try {
     [lead] = leadRow.parse(await supabaseRest("rpc/tokentrim_capture_lead", {
       method: "POST",
-      body: { p_email: email.data, p_fingerprint: fingerprint, p_workload: workload, p_estimate: estimate },
+      body: { p_email: email.data, ...snapshot },
     }));
   } catch {
     return { message: messages.storage, error: true };
@@ -109,7 +98,7 @@ export async function captureLead(form: FormData, workload: Workload | null, hea
   if (budget !== "allowed") return { message: messages.unavailable };
 
   try {
-    const id = await sendReport(resendKey, email.data, lead.lead_id, reportText(workload, estimate));
+    const id = await sendReport(resendKey, email.data, lead.lead_id, reportText(workload, snapshot.p_estimate));
     await supabaseRest(`leads?id=eq.${lead.lead_id}`, {
       method: "PATCH",
       body: { resend_message_id: id },
