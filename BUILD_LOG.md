@@ -17,3 +17,5 @@ Codex scaffolded the Next.js project and CI, checked official provider pricing, 
 Created the public GitHub repository and pushed the first commits. Local lint, typecheck, all 21 Vitest cases, and the Next.js production build passed.
 
 In a follow-up on 17 December IST, Codex implemented the workload form, Groq draft intake and manual fallback, and the results page with per-lever savings. Verified live autofill and manual calculation in the local production build. All 35 Vitest cases passed. No hours were logged.
+
+In a further follow-up on 17 December IST, Codex applied the TokenTrim Supabase migration, built email capture and sandbox report delivery, and added database-backed rate and spend limits. Ran the SQL quota checks in a disposable Postgres database and verified that hosted storage recorded both the Resend receipt and a protected Groq intake reservation. The 48 Vitest cases passed. No hours were logged.
