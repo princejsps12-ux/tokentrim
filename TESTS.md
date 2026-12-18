@@ -12,3 +12,21 @@ Run `npm test` with Node 24. GitHub Actions also runs lint, type checking, and t
 The intake suite mocks network requests. Local production smoke checks used a synthetic description to verify real Groq autofill, confirmed manual fallback preserves existing form values, and checked that the results accessibility tree includes each lever and its monthly savings.
 
 Run `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/quota.sql` against a disposable Postgres database after applying the migration. The SQL test checks per-IP separation, the combined daily budget at its exact boundary, the email-only ceiling, repeat submissions, and anonymous access. The test rolls back its changes.
+
+## Lighthouse
+
+### 18 Dec 2026 (IST)
+
+Lighthouse CLI 13.9.0 with Headless Chrome 159. The audits used mobile emulation at 412 × 823 CSS pixels and simulated throttling. Scores are from one navigation audit per page.
+
+| Production page | Performance | Accessibility | Best Practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| [Home](https://tokentrim-rouge.vercel.app/) | 99 | 100 | 96 | 100 |
+| [Share page](https://tokentrim-rouge.vercel.app/r/d8af9655-1af2-4b13-bd5d-0e79c0e2822d) | 99 | 100 | 96 | 60 |
+
+- Both pages logged a console error because `/favicon.ico` returned HTTP 404. This was the only scored Best Practices failure on either page.
+- Home had a 3.7 s Speed Index. Lighthouse estimated 52 KiB of unused JavaScript and 90 ms of potential savings from render-blocking CSS.
+- The share page had 60 ms of Total Blocking Time. Lighthouse estimated 30 KiB of unused JavaScript and 130 ms of potential savings from render-blocking CSS. It also flagged `Cache-Control: no-store` as preventing back/forward cache restoration.
+- The share page intentionally sends `noindex, nofollow` for unlisted reports. Lighthouse flagged the indexing directive as the reason for the lower SEO score.
+
+Both pages met the mobile targets of 85 Performance, 90 Accessibility, and 90 Best Practices. Audit findings were recorded for the 19 Dec follow-up.
