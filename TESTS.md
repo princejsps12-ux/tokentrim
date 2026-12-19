@@ -1,17 +1,23 @@
 # Tests
 
-Run `npm test` with Node 24. GitHub Actions also runs lint, type checking, and the production build.
+Run `npm test` with Node 24. GitHub Actions runs lint, type checking, all 55 Vitest cases, the SQL checks, and the production build.
 
-| Suite | Coverage |
+## Test files
+
+| File | Coverage |
 | --- | --- |
-| Cost engine and workload schema | Each lever, cache and batch allocation, fixed order, reconciliation, zero usage, and invalid inputs |
-| Groq draft intake | Valid drafts with unknown fields, request length, missing configuration, provider and transport failures, invalid JSON or types, mismatched provider and model, and truncated responses |
-| Lead capture and protected intake | Email validation, honeypot, rate limit, sandbox delivery, Resend receipt and retries, the daily spend guard, and fail-closed quota checks |
-| Manual workload | Numeric parsing and zero usage, required inputs, and validation when loading a browser estimate |
+| [`lib/cost-engine.test.ts`](lib/cost-engine.test.ts) | List-price baseline and separate reported spend, all five levers, ineligible workloads, cache and batch separation, fixed order, savings reconciliation, zero usage, and workload validation. |
+| [`lib/workload-form.test.ts`](lib/workload-form.test.ts) | Numeric fields, zero usage, checkbox parsing, invalid inputs, and restoring or rejecting browser cookie data. |
+| [`lib/intake.test.ts`](lib/intake.test.ts) | Valid and partial Groq drafts, description length, missing credentials, invalid or truncated output, network and provider failures, and manual fallback. |
+| [`app/api/intake/route.test.ts`](app/api/intake/route.test.ts) | Daily spend exhaustion or an unavailable quota store blocks Groq and leaves manual intake available. |
+| [`lib/abuse-controls.test.ts`](lib/abuse-controls.test.ts) | Trusted IP headers, IPv6 normalization, HMAC hashing before quota checks, and fail-closed behavior. |
+| [`lib/lead-report.test.ts`](lib/lead-report.test.ts) | Invalid email, honeypot, per-IP lead limit, sandbox delivery, safe daily-budget exhaustion, provider rejection and retry, and receipt-based duplicate prevention. |
+| [`lib/shared-results.test.ts`](lib/shared-results.test.ts) | Explicit publication, rate-limit feedback, UUID validation, public report fields, private and missing results, and malformed stored estimates. |
+| [`supabase/tests/quota.sql`](supabase/tests/quota.sql) | Per-IP separation, the exact shared budget boundary, the email-only ceiling, duplicate lead behavior, stable opt-in share IDs, share limits, and anonymous access denial. |
 
-The intake suite mocks network requests. Local production smoke checks used a synthetic description to verify real Groq autofill, confirmed manual fallback preserves existing form values, and checked that the results accessibility tree includes each lever and its monthly savings.
+GitHub Actions applies all migrations to disposable Postgres before running the SQL file. For a local run, use `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/quota.sql` against a disposable database with the migrations and Supabase roles in place. The SQL test rolls back its changes.
 
-Run `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/quota.sql` against a disposable Postgres database after applying the migration. The SQL test checks per-IP separation, the combined daily budget at its exact boundary, the email-only ceiling, repeat submissions, and anonymous access. The test rolls back its changes.
+The Vitest suites mock external APIs. Production smoke checks separately verified the manual calculator, live Groq autofill, the labeled savings chart, lead capture and sandbox messaging, and a public share page and its OG image.
 
 ## Lighthouse
 
