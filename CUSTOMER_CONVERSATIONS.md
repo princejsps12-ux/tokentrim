@@ -2,7 +2,10 @@
 
 Interview three people who pay for LLM APIs. Record each answer in the person's own words.
 
-On 17 Dec 2026, two cold emails were sent, one to LLMeter and one to TryTokka. As of 18 Dec 2026, neither had replied.
+## Outreach log
+
+- On 17 Dec 2026, I emailed hello@llmeter.org and hello@trytokka.com asking for a 15-minute chat. Neither has replied so far.
+- I also messaged three friends on WhatsApp asking for a 15-minute chat about LLM API costs. They have not replied yet.
 
 ## Interview 1
 
