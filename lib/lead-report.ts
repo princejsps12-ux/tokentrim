@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { consumeQuota } from "./abuse-controls";
 import type { CostEstimate } from "./cost-engine";
-import { leverLabels, usd } from "./report-display";
+import { leverLabels, SAVINGS_BASIS_NOTE, usd } from "./report-display";
 import { resultSnapshot } from "./result-snapshot";
 import { supabaseRest } from "./supabase-server";
 import type { Workload } from "./workload";
@@ -41,6 +41,7 @@ function reportText(workload: Workload, estimate: CostEstimate) {
     "Additional monthly savings by lever",
     ...estimate.levers.map(({ id, savings }) => `${leverLabels[id]}: ${usd(savings)}`),
     "",
+    SAVINGS_BASIS_NOTE,
     "Amounts are estimates based on public list pricing and the selected savings options.",
   ].join("\n");
 }

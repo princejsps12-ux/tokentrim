@@ -1,5 +1,7 @@
 import type { CostEstimate } from "./cost-engine";
 
+export const SAVINGS_BASIS_NOTE = "Savings are measured against public list pricing, not your billed amount.";
+
 export const leverLabels: Record<CostEstimate["levers"][number]["id"], string> = {
   downgrade: "Model downgrade",
   caching: "Prompt caching",

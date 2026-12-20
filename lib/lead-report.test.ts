@@ -89,6 +89,10 @@ describe("lead capture", () => {
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
     expect(body.to).toEqual([owner]);
     expect(body.from).toBe("TokenTrim <onboarding@resend.dev>");
+    expect(body.text).toContain([
+      "Savings are measured against public list pricing, not your billed amount.",
+      "Amounts are estimates based on public list pricing and the selected savings options.",
+    ].join("\n"));
     expect(rest).toHaveBeenLastCalledWith(`leads?id=eq.${leadId}`, expect.objectContaining({
       body: { resend_message_id: "message-1" },
     }));
