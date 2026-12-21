@@ -39,3 +39,25 @@ Hours worked: 1
 ## 21 December 2026
 
 Hours worked: 0.5
+
+## Addendum written on 21 Dec 2026
+
+These details were added afterwards on 21 Dec 2026. The original entries are unchanged. Work summaries are based on Git history, [DEVLOG.md](DEVLOG.md), and [TESTS.md](TESTS.md).
+
+### 17 Dec 2026
+
+Hours worked: 1
+
+Scaffolded the Next.js app and CI, added the pricing catalog and deterministic cost engine, and built the manual and Groq intake flows and savings chart. Added Supabase lead capture, shared quotas, Resend sandbox delivery, opt-in share links, and dynamic Open Graph images. Added Vitest coverage and Postgres checks for the database behavior.
+
+### 19 Dec 2026
+
+Added the favicon, app icon, and Apple touch icon, then recorded the follow-up mobile Lighthouse scores. Best Practices rose from 96 to 100 on both checked pages. Finished the architecture, unit economics, and test inventory, then updated the outreach log and copied the three WhatsApp conversations.
+
+### 20 Dec 2026
+
+Added the outreach plan, landing copy, metrics, and shipped Groq prompt documentation. Recorded the live flow check at mobile and desktop widths in METRICS.md. Added the public-list-price note to results, shared results, and the plain-text report email.
+
+### 21 Dec 2026
+
+Finished the README and the model tier and downgrade documentation. Added the retrospective with the project owner's answers and the dated development log based on Git history.
