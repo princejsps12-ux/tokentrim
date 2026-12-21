@@ -1,38 +1,50 @@
 # TokenTrim
 
-TokenTrim is a free LLM cost optimizer for Meterline. Enter monthly usage by hand or ask Groq to fill a draft. Review your inputs, then calculate estimated savings.
+TokenTrim is a free LLM API cost estimator for the Meterline take-home. Enter monthly usage for a supported OpenAI or Groq model, or describe the workload and review the draft that Groq fills in. The calculator compares published list-price costs with a modeled workload and shows the estimated monthly savings from each selected change.
 
-## Local development
+[Open TokenTrim](https://tokentrim-rouge.vercel.app/) · [View a sample shared estimate](https://tokentrim-rouge.vercel.app/r/02013359-1416-4ee4-b33c-633f5a241821)
 
-Use Node 24 and npm.
+## Run locally
+
+Use Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-`npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` are also run by GitHub Actions.
+Open [localhost:3000](http://localhost:3000). Manual calculation works without provider credentials. To exercise AI intake, sharing, or email, create a gitignored `.env.local` using `.env.example` as a template and configure the relevant services. For a new Supabase project, link the intended project and apply the migrations under `supabase/migrations` with `supabase db push --linked`.
 
-To enable AI intake locally, configure Groq and Supabase in the ignored `.env.local` file and apply the migration. To enable report delivery, configure Resend as well. The manual calculator works without provider credentials. Review any AI-filled values before submitting. Results can be reopened in the same browser for up to eight hours.
+### Environment variable names
 
-## Storage and report delivery
+- `GROQ_API_KEY`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `RESEND_API_KEY`
 
-Link the intended Supabase project and apply the migration under `supabase/migrations` with `supabase db push --linked`. Keep the service-role key on the server. Requesting a report saves the email and its estimate together.
+Keep the Groq, Supabase service-role, and Resend keys on the server. Resend sandbox delivery is limited to the owner's test inbox. Other addresses can save a lead and use the on-screen report. See the [architecture](ARCHITECTURE.md) for the daily budget, privacy boundaries, and sender configuration.
 
-Resend sandbox delivery uses `onboarding@resend.dev` and is available only to `princepandey98489@gmail.com`. Other addresses see a confirmation that their email was saved and can read the full report on the results page. Broader delivery requires verifying a sender domain and updating the app's sandbox policy.
+## Run checks
 
-The app reserves up to $4.75 per UTC day across Groq and Resend. It switches AI intake back to the manual form when a reservation would exceed that limit. See [Architecture](ARCHITECTURE.md) for rate limits and how the budget is enforced.
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-## Cost model
+GitHub Actions also applies the Supabase migrations to a disposable Postgres database and runs the SQL quota tests. See the [test inventory and Lighthouse results](TESTS.md).
 
-The baseline multiplies monthly input and output tokens by public USD list rates. Reported spend is carried through independently so a bill with taxes, credits, add-ons, or existing discounts can be compared with the estimate. Request count is captured for workload context. The catalog rates are per token.
+## How savings are calculated
 
-1. **Model downgrade** moves all traffic down one tier when enabled.
-2. **Prompt caching** applies the cache-hit rate to 40% of synchronous input tokens when eligible.
-3. **Batch** moves 50% of eligible offline traffic to batch pricing. That share is priced at the batch rate for input and output, and the remaining synchronous share keeps its modeled cache benefit. The batch line reports the additional saving after caching.
-4. **Routing** reprices 25% of the traffic mix one tier below the model already selected, when enabled and a lower tier exists. The routed share carries the same assumed input/output and synchronous/batch mix.
-5. **Commitment** applies a hypothetical 20% discount to the remaining cost when enabled.
+The baseline prices monthly input and output tokens using public USD list rates. The reported bill is displayed separately. The engine applies model downgrade, prompt caching, batch, routing, and a modeled commitment discount in that order. Each line shows the incremental saving from that step. Cached input belongs to the synchronous share and batch traffic uses batch rates, so the same tokens receive one rate. See the [architecture and cost model](ARCHITECTURE.md#cost-engine).
 
-Every lever reports the change from the previous stage. The engine keeps full numeric precision for totals.
+## Project documentation
 
-See [pricing sources](PRICING_SOURCES.md) and [model tiers](MODEL_TIERS.md).
+| Topic | Documents |
+| --- | --- |
+| Implementation and validation | [Architecture](ARCHITECTURE.md), [Tests and Lighthouse](TESTS.md), [Prompts](PROMPTS.md) |
+| Pricing and costs | [Pricing sources](PRICING_SOURCES.md), [Model tiers](MODEL_TIERS.md), [Unit economics](UNIT_ECONOMICS.md) |
+| Product research and plans | [Customer conversations](CUSTOMER_CONVERSATIONS.md), [GTM](GTM.md), [Landing copy](LANDING_COPY.md), [Metrics](METRICS.md) |
+| Build and reflection | [Development log](DEVLOG.md), [Build log](BUILD_LOG.md), [Retrospective](RETRO.md) |
